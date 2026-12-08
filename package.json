@@ -1,0 +1,66 @@
+{
+  "name": "@cantoo/capacitor-aac",
+  "version": "0.1.0",
+  "description": "Capacitor plugin for Apple Automatic Assessment Configuration (AEAssessmentSession) on iOS.",
+  "main": "dist/plugin.cjs.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
+  "unpkg": "dist/plugin.js",
+  "files": [
+    "android/src/main/",
+    "android/build.gradle",
+    "dist/",
+    "ios/Sources",
+    "Package.swift",
+    "CantooCapacitorAac.podspec"
+  ],
+  "author": "Cantoo",
+  "license": "MIT",
+  "homepage": "https://github.com/cantoo-scribe/capacitor-aac#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cantoo-scribe/capacitor-aac.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cantoo-scribe/capacitor-aac/issues"
+  },
+  "keywords": [
+    "capacitor",
+    "capacitor-plugin",
+    "capacitor-ios",
+    "aac",
+    "automatic-assessment-configuration",
+    "assessment",
+    "exam",
+    "lockdown"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "npm run clean && tsc && rollup -c rollup.config.mjs",
+    "clean": "rimraf ./dist",
+    "watch": "tsc --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "rimraf": "^6.0.1",
+    "rollup": "^4.22.4",
+    "typescript": "~5.4.5"
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=7.0.0"
+  },
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  }
+}
