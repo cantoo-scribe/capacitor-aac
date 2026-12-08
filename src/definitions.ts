@@ -6,27 +6,22 @@ export interface InterruptedEvent {
 
 /**
  * Apple Automatic Assessment Configuration (AAC) via `AEAssessmentSession`.
- * Supported on iOS / iPadOS only. Other platforms reject with `unavailable`.
+ * Active on iOS / iPadOS only. On other platforms, `start` / `stop` are no-ops
+ * and `isActive` returns `{ active: false }`.
  */
 export interface AacPlugin {
-  /**
-   * Begin an assessment session. Resolves only after the OS has finished
-   * applying restrictions (`assessmentSessionDidBegin`).
-   */
+  /** Begin assessment mode. Resolves after restrictions are applied (iOS). */
   start(): Promise<void>;
 
-  /**
-   * End the active assessment session. Resolves after restrictions are lifted.
-   * Safe to call when no session is active.
-   */
+  /** End assessment mode. Resolves after restrictions are lifted. No-op if inactive. */
   stop(): Promise<void>;
 
   /** Whether an assessment session is currently active. */
   isActive(): Promise<{ active: boolean }>;
 
   /**
-   * Fired when the OS interrupts an active session. Sensitive UI should be
-   * hidden immediately; the plugin then ends the session.
+   * Fired when the OS interrupts an active session. Hide sensitive UI;
+   * the plugin then ends the session.
    */
   addListener(
     eventName: 'interrupted',

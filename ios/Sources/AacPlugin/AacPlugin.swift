@@ -15,19 +15,23 @@ public class AacPlugin: CAPPlugin, CAPBridgedPlugin, AEAssessmentSessionDelegate
     private var session: AEAssessmentSession?
     private var startCall: CAPPluginCall?
     private var stopCall: CAPPluginCall?
+    private var isEnding = false
 
     @objc func start(_ call: CAPPluginCall) {
+        if startCall != nil {
+            call.reject("start() already in progress")
+            return
+        }
+        if isEnding || stopCall != nil {
+            call.reject("stop() already in progress")
+            return
+        }
         if session?.isActive == true {
             call.resolve()
             return
         }
-        if startCall != nil {
-            call.reject("A start() call is already in progress")
-            return
-        }
 
-        let configuration = AEAssessmentConfiguration()
-        let newSession = AEAssessmentSession(configuration: configuration)
+        let newSession = AEAssessmentSession(configuration: AEAssessmentConfiguration())
         newSession.delegate = self
         session = newSession
         startCall = call
@@ -35,23 +39,30 @@ public class AacPlugin: CAPPlugin, CAPBridgedPlugin, AEAssessmentSessionDelegate
     }
 
     @objc func stop(_ call: CAPPluginCall) {
-        guard let session = session, session.isActive else {
-            self.session = nil
-            call.resolve()
+        if startCall != nil {
+            call.reject("start() already in progress")
             return
         }
         if stopCall != nil {
-            call.reject("A stop() call is already in progress")
+            call.reject("stop() already in progress")
             return
         }
+        guard let session = session, session.isActive else {
+            self.session = nil
+            isEnding = false
+            call.resolve()
+            return
+        }
+
         stopCall = call
+        // Already ending after an interruption: just wait for didEnd.
+        guard !isEnding else { return }
+        isEnding = true
         session.end()
     }
 
     @objc func isActive(_ call: CAPPluginCall) {
-        call.resolve([
-            "active": session?.isActive ?? false
-        ])
+        call.resolve(["active": session?.isActive == true])
     }
 
     // MARK: - AEAssessmentSessionDelegate
@@ -65,20 +76,24 @@ public class AacPlugin: CAPPlugin, CAPBridgedPlugin, AEAssessmentSessionDelegate
         startCall?.reject(error.localizedDescription)
         startCall = nil
         self.session = nil
+        isEnding = false
     }
 
     public func assessmentSessionDidEnd(_ session: AEAssessmentSession) {
+        // Defensive: begin should have finished (or failed) before end, but never leave a hanging promise.
+        startCall?.reject("Assessment session ended before start() completed")
+        startCall = nil
         stopCall?.resolve()
         stopCall = nil
-        startCall = nil
         self.session = nil
+        isEnding = false
     }
 
     public func assessmentSession(_ session: AEAssessmentSession, wasInterruptedWithError error: Error) {
-        notifyListeners("interrupted", data: [
-            "message": error.localizedDescription
-        ])
-        // Apple requires the app to end the session after an interruption.
+        notifyListeners("interrupted", data: ["message": error.localizedDescription])
+        // Apple: hide sensitive UI, then end(). Interruption applies to an active session.
+        guard !isEnding else { return }
+        isEnding = true
         session.end()
     }
 }

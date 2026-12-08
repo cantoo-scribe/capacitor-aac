@@ -2,7 +2,7 @@
 
 Capacitor plugin that starts / stops Apple **Automatic Assessment Configuration** (`AEAssessmentSession`) on iOS.
 
-Android and web stubs reject `start` / `stop` as unavailable.
+Android and web: `start` / `stop` are no-ops (resolve), so exam code can call them on every platform.
 
 ## Install
 

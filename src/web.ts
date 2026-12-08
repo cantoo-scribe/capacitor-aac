@@ -2,16 +2,14 @@ import { WebPlugin } from '@capacitor/core';
 
 import type { AacPlugin } from './definitions';
 
-const UNAVAILABLE = 'Automatic Assessment Configuration is only available on iOS.';
-
+/**
+ * No-op stub: AAC is iOS-only. Resolves so callers can invoke start/stop
+ * unconditionally in cross-platform exam code.
+ */
 export class AacWeb extends WebPlugin implements AacPlugin {
-  async start(): Promise<void> {
-    throw this.unavailable(UNAVAILABLE);
-  }
+  async start(): Promise<void> {}
 
-  async stop(): Promise<void> {
-    throw this.unavailable(UNAVAILABLE);
-  }
+  async stop(): Promise<void> {}
 
   async isActive(): Promise<{ active: boolean }> {
     return { active: false };
